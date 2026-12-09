@@ -38,7 +38,7 @@ export const scenes = [
     id: 'balcony',
     room: '南阳台',
     title: '阳台封窗与梦幻帘',
-    description: '中间整玻 · 两侧分扇 · 三种梦幻帘预览',
+    description: '客厅圆角通口 · 阳台封窗 · 三种梦幻帘预览',
     load: () => import('./home/index.js').then(({ loadHomeScene }) => loadHomeScene({ balconyPage: true })),
     overview: { region: 'balcony', load: () => import('./balcony/overview.js') },
   },

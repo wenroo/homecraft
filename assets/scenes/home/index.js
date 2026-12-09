@@ -7,7 +7,7 @@ import { lightingPanel, lightingViews, mountLightSwitches, syncIlluminance, sync
 import { lightingSelection } from '../lighting/plan.js';
 import { airConditioners } from '../air-conditioning/plan.js';
 import { buildAirConditioners } from '../air-conditioning/overview.js';
-import { balcony, balconyViews, curtainModes, curtainSelection } from '../balcony/plan.js';
+import { balcony, balconyPassage, balconyViews, curtainModes, curtainSelection } from '../balcony/plan.js';
 import { cabinets, deskChair, desks } from '../cabinets/plan.js';
 import { buildCabinets, loadCabinetSamples } from '../cabinets/overview.js';
 import { buildRoomDoors } from '../room-doors/overview.js';
@@ -109,6 +109,9 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
     }
 
     const sceneViews = { ...views, 'lighting-sky': lightingViews['lighting-sky'] };
+    if (!lightingPage && !cabinetsPage && !roomDoorsPage && !airConditioningPage) {
+      sceneViews['balcony-arch'] = balconyViews['balcony-arch'];
+    }
     if (lightingPage) Object.assign(sceneViews, lightingViews);
     if (roomDoorsPage) Object.assign(sceneViews, roomDoorViews);
     if (balconyPage) Object.assign(sceneViews, balconyViews);
@@ -127,6 +130,10 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
         if (id in roomDoorViews || id in balconyViews || id.startsWith('cabinet-') || id.startsWith('ac-')) {
           options.fullHeight = true;
           panel.querySelector('[data-layer="fullHeight"]').checked = true;
+        }
+        if (id === 'balcony-arch') {
+          options.showCeilings = true;
+          panel.querySelector('[data-layer="showCeilings"]').checked = true;
         }
         if (id in lightingViews) {
           for (const key of ['fullHeight', 'showCeilings', 'showLighting']) {
@@ -171,7 +178,8 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
           ${Object.entries(curtainModes).map(([mode, label]) => `<label class="guides-toggle"><input type="radio" name="balcony-curtain-mode" value="${mode}" ${options.curtainMode === mode ? 'checked' : ''}> ${label}</label>`).join('')}
         </div>
         ${balconyPage
-          ? `<p class="home-region-note">深灰框，中央整片固定玻璃，两侧上下分扇。窗上沿在室内侧按 ${balcony.headerProjection} mm 进深渲染，梦幻帘轨道置于下方。拉开时帘片收在两侧。</p>`
+          ? `<p class="home-region-note">客厅通口宽 ${balconyPassage.width} mm，按 P-01 墙厚 ${balconyPassage.thickness} mm 做两侧 R${balconyPassage.radius} 圆角，平顶齐客厅吊顶 ${balconyPassage.head} mm。完成面实测后可微调。</p>
+            <p class="home-region-note">深灰框，中央整片固定玻璃，两侧上下分扇。窗上沿在室内侧按 ${balcony.headerProjection} mm 进深渲染，梦幻帘轨道置于下方。拉开时帘片收在两侧。</p>`
           : '<a class="tile-link" href="#balcony">查看阳台封窗与梦幻帘近景</a>'}
       </section>
       <section class="panel-section">
@@ -315,7 +323,7 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
       updateLayers();
       viewer.requestRender();
     });
-    if (balconyPage) buttons.get('balcony-curtain').click();
+    if (balconyPage) buttons.get('balcony-arch').click();
     else if (airConditioningPage) buttons.get('ac-living').click();
     else if (cabinetsPage) buttons.get('cabinet-display').click();
     else if (roomDoorsPage) buttons.get('door-tatami').click();

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import { paint } from '../../shared/paint.js';
 import { mm } from '../../shared/viewer.js';
 import { cutawayFor } from '../home/cutaway.js';
-import { balcony } from './plan.js';
+import { plan } from '../home/plan.js';
+import { balcony, balconyPassage } from './plan.js';
 
 const { west, east, south, wallOuter, opening, headerProjection, curtain } = balcony;
 const { from, to, sill, head } = opening;
@@ -31,9 +33,34 @@ export const balconyWalls = [
   },
 ];
 
+function buildRoundedPassage() {
+  const { west, near, width, thickness, radius, head } = balconyPassage;
+  const [span, depth, r, top, bottom] = [width, thickness, radius, plan.heights.wall, head].map(mm);
+  const start = bottom - r;
+  const shape = new THREE.Shape()
+    .moveTo(0, top)
+    .lineTo(0, start)
+    .absarc(r, start, r, Math.PI, Math.PI / 2, true)
+    .lineTo(span - r, bottom)
+    .absarc(span - r, start, r, Math.PI / 2, 0, true)
+    .lineTo(span, top)
+    .closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, curveSegments: 24, bevelEnabled: false });
+  const material = new THREE.MeshStandardMaterial({ color: paint.wall.color, roughness: 0.85 });
+  const opening = new THREE.Mesh(geometry, material);
+  opening.name = '客厅阳台圆角门洞';
+  opening.position.set(mm(west), 0, mm(near));
+  opening.castShadow = opening.receiveShadow = true;
+  return opening;
+}
+
 export function buildOverview() {
+  const details = new THREE.Group();
+  details.name = '阳台细节';
+  const arch = buildRoundedPassage();
   const contents = new THREE.Group();
   contents.name = '南阳台梦幻帘';
+  details.add(arch, contents);
   const neutral = new THREE.MeshStandardMaterial({ color: 0xe9e4d9, roughness: 0.88 });
   const fabric = new THREE.MeshStandardMaterial({ color: 0xece4d5, roughness: 1, side: THREE.DoubleSide });
   const voile = new THREE.MeshStandardMaterial({
@@ -71,6 +98,7 @@ export function buildOverview() {
 
   function setLayers(options) {
     const mode = options.curtainMode;
+    arch.visible = options.fullHeight;
     cutaway(options);
     backdrop.visible = mode === 'sheer';
     const closed = mode === 'closed';
@@ -83,5 +111,5 @@ export function buildOverview() {
     });
   }
 
-  return { walls: balconyWalls, contents, setLayers };
+  return { walls: balconyWalls, contents: details, setLayers };
 }

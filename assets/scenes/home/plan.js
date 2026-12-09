@@ -3,11 +3,10 @@
 import { entryDoor, entryWall } from '../entry/config.js';
 import { dining } from './dining.js';
 import { roomDoors } from '../room-doors/plan.js';
-import { balcony } from '../balcony/plan.js';
+import { balcony, balconyPassage as slider } from '../balcony/plan.js';
 
 const [diningWest, diningEast, , kitchenEdge] = dining.kitchenFloor;
 // P-01 对向墙垛之间为原拉门洞口，阳台砖铺到洞口客厅侧。
-const slider = { west: 4147, east: 6466, near: 9614, far: 9854 };
 
 export const plan = {
   datum: { width: 8914, depth: 11112 },
