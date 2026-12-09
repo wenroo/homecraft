@@ -1,0 +1,1 @@
+import{C as r,h as s}from"./paint-BxL97MxI.js";const a=.035;function f(o,t){const e=2*Math.PI*(1-Math.cos(s.degToRad(t/2)));return a*o/e}function l(o){const t=new r(16758891),e=new r(16771278),n=new r(14740991);return o<=4e3?t.lerp(e,(o-2700)/1300):e.lerp(n,(o-4e3)/2500)}export{f as p,l as s};

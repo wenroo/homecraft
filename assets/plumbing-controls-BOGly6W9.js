@@ -1,4 +1,4 @@
-import{p as o,i as a}from"./tile-texture-De7sP99Q.js";function u(n,p,{showerOnly:t=!1}={}){const e=document.createElement("section");e.className="panel-section";const i=Object.values(o).map(({color:l,label:c})=>`<span><span aria-hidden="true" style="color:${l}">●</span> ${c}</span>`).join("");e.innerHTML=`
+import{p as o,i as a}from"./tile-texture-BA7ir_D6.js";function u(n,p,{showerOnly:t=!1}={}){const e=document.createElement("section");e.className="panel-section";const i=Object.values(o).map(({color:l,label:c})=>`<span><span aria-hidden="true" style="color:${l}">●</span> ${c}</span>`).join("");e.innerHTML=`
     <h2>卫生间水路</h2>
     <label class="guides-toggle"><input type="checkbox" data-pipes> 显示水管走向</label>
     <p class="guide-key">${i}</p>
