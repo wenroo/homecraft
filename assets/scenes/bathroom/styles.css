@@ -1,0 +1,25 @@
+.bathroom-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.tile-nav { display: flex; gap: 12px; flex-wrap: wrap; }
+.tile-link { color: var(--accent); font-size: 13px; text-underline-offset: 3px; }
+.tile-products { display: grid; gap: 6px; }
+.tile-product {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 6px;
+  background: var(--raised);
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.tile-swatch { flex: 0 0 43px; height: 48px; border-radius: 4px; }
+.tile-product small { display: block; color: var(--muted); margin-top: 3px; }
+.tile-select { display: grid; gap: 5px; font-size: 12px; }
+.tile-select select {
+  width: 100%;
+  padding: 7px;
+  color: inherit;
+  background: var(--raised);
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+}
