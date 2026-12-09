@@ -7,6 +7,8 @@ const menu = document.querySelector('#scene-menu');
 const panelToggle = document.querySelector('#panel-toggle');
 const panel = document.querySelector('#scene-panel');
 const viewport = document.querySelector('#viewport');
+const main = document.querySelector('#main');
+const preview = viewport.closest('.preview');
 const viewButtons = document.querySelector('#view-buttons');
 const room = document.querySelector('#room-name');
 const title = document.querySelector('#scene-title');
@@ -144,6 +146,9 @@ async function loadScene() {
   compareToolbar.hidden = true;
   panelToggle.hidden = true;
   scene = next;
+  const isDocuments = next.id === 'documents';
+  main.classList.toggle('is-documents', isDocuments);
+  preview.setAttribute('aria-label', isDocuments ? '施工资料列表' : '3D 预览');
   room.textContent = next.room;
   title.textContent = next.title;
   description.textContent = next.description;

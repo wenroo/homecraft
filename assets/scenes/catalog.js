@@ -21,6 +21,13 @@ export const scenes = [
     load: () => import('./home/index.js').then(({ loadHomeScene }) => loadHomeScene({ lightingPage: true })),
   },
   {
+    id: 'documents',
+    room: '全屋',
+    title: '施工资料',
+    description: '统筹清单、施工交底和现场图纸',
+    load: () => import('./documents/index.js').then(({ loadDocuments }) => loadDocuments()),
+  },
+  {
     id: 'ceiling',
     room: '全屋',
     title: '吊顶',

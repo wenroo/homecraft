@@ -3,6 +3,7 @@ const region = (label, children) => ({ label, children });
 
 export const navigation = region('全屋', [
   scene('home'),
+  scene('documents'),
   region('全屋系统', [
     scene('lighting'), scene('ceiling'), scene('cabinets', '家具与柜体'),
     scene('air-conditioning'), scene('room-doors'),

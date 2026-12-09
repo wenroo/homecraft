@@ -39,6 +39,10 @@ cd ~/homecraft-deploy && git pull --ff-only && sh publish.sh "$HOME/juniorgrade3
 
 源码更新后，在开发机的 Git 检出目录运行 `npm ci && npm run release`，即可构建并更新 GitHub 的 `deploy` 分支。开发机需要 Node.js 和该仓库的推送权限。也可以在具备 Node.js 的服务器上从源码运行 `npm run deploy -- /网站目录/homecraft`。
 
+## 施工资料
+
+侧栏的「施工资料」读取站点目录下的 `documents/index.json`。资料包解压后，`documents/` 与 `index.html` 同级。清单中的文件路径相对于 `documents/`，工作簿可配网页预览和 Excel 原件，PDF 由浏览器打开。资料目录独立于 GitHub 的静态构建分支，更新 Homecraft 时会保留服务器上已上传的资料。
+
 ## 全屋模型
 
 [plan.js](assets/scenes/home/plan.js) 记录了根据墙体定位图 P-01 转录的底板外轮廓、墙段、洞口、梁和分区定位。坐标单位为毫米，X 向东，Z 向南。图纸标注的 8914 × 11112 mm 是平面基准跨度，包含外墙后的模型外包尺寸有所不同。
