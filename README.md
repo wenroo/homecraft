@@ -45,6 +45,10 @@ cd ~/homecraft-deploy && git pull --ff-only && sh publish.sh "$HOME/juniorgrade3
 
 进入总览后可在鸟瞰和北向俯视之间切换，从参数面板进入各分区，或查看完整墙高及梁位。已注册详情的分区沿用场景名称，其余分区按方位命名。墙高暂取 2800 mm，门洞高暂取 2100 mm。窗洞标高和少数未标注的平面边线集中在同一文件，实测后可直接替换。
 
+侧栏通过 [navigation.js](assets/scenes/navigation.js) 按全屋、区域和细节组织。既有的场景链接保持可用，细节视角也可直接收藏，如 `#cabinets/cabinet-wine`。部署包的脚本、贴图、样板和模型都由站点本地提供。参考照片保留在源文件中，构建版使用裁切和压缩后的 WebP 纹理。
+
+照明参考资料见 [易来青空灯](https://page.yeelight.com/skylight.html)、[易来 190 mm 系列](https://sdj.alighting.com/Product/show/6655.html)、[D 系列筒射灯](https://en.yeelight.com/d-series-spotlight-downlight/) 和 [E20 磁吸格栅](https://cn.yeelight.com/zh_CN/pro-detail?id=49)。
+
 详细场景可在场景目录声明 `overview: { region, load }`，按分区 ID 接入总览。总览生成详情链接，并按需调用预览模块的 `buildOverview(region)`。返回的 `walls` 替换分区 `draftWalls` 中登记的草图墙段，`contents` 加入摆位模型。粗略墙段保留为模块加载失败时的底图。
 
 西侧卫生间的 B 墙窗和 C 墙门洞直接读取详图的洞口尺寸与边距。总览与详图共用 [tiling.js](assets/scenes/bathroom/tiling.js) 的墙地砖和排缝参数，俯视剖切时保留砖高，缩小预览时适度加粗分缝线。总览用 P-01 定位与邻室相接的墙线，内部摆位适配该分区的范围，精确的室内范围见卫生间详图。

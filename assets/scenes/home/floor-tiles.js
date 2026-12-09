@@ -4,17 +4,17 @@ import { createTileTexture } from '../../shared/tile-texture.js';
 
 export const floorTiles = {
   shared: {
-    width: 800, depth: 800, rect: [20, 30, 518, 523],
+    width: 800, depth: 800,
     grout: '#b2ada5', color: 0xffffff, roughness: 0.36,
   },
   balcony: {
     label: '煦暖', code: 'NTD150700005Y', finish: '亚光',
-    width: 1500, depth: 750, rect: [34, 30, 668, 313],
+    width: 1500, depth: 750,
     grout: '#979084', color: 0xe3ded7, roughness: 0.92,
   },
 };
 
-export function buildTiledFloor({ polygon, origin, centerDepth = false }, { width, depth, rect, grout, color, roughness }, image) {
+export function buildTiledFloor({ polygon, origin, centerDepth = false }, { width, depth, grout, color, roughness }, image) {
   const map = createTileTexture({
     wallW: width,
     wallH: depth,
@@ -23,7 +23,7 @@ export function buildTiledFloor({ polygon, origin, centerDepth = false }, { widt
     vSeams: [0, width],
     hSeams: [0, depth],
     groutWidth: 3.5,
-    sample: { image, rect, width, height: depth },
+    sample: { image, rect: [0, 0, image.width, image.height], width, height: depth },
   });
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
 

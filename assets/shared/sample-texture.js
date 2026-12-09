@@ -1,13 +1,20 @@
 import { CanvasTexture, SRGBColorSpace } from 'three';
 
-export async function loadImage(url) {
+const images = new Map();
+
+export function loadImage(url) {
+  if (images.has(url)) return images.get(url);
   const image = new Image();
   image.src = url;
-  await image.decode();
-  return image;
+  const pending = image.decode().then(() => image).catch((error) => {
+    images.delete(url);
+    throw error;
+  });
+  images.set(url, pending);
+  return pending;
 }
 
-export function sampleTexture(image, rect) {
+export function sampleTexture(image, rect = [0, 0, image.width, image.height]) {
   const canvas = document.createElement('canvas');
   const [, , width, height] = rect;
   canvas.width = width;

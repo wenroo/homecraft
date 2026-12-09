@@ -15,7 +15,7 @@ export function buildRoomDoors(scene, timberImage) {
   const dark = new THREE.MeshStandardMaterial({ color: 0x4b443b, roughness: 0.8 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xc59343, metalness: 0.58, roughness: 0.35 });
   const timber = new THREE.MeshStandardMaterial({
-    map: sampleTexture(timberImage, [225, 542, 97, 61]),
+    map: sampleTexture(timberImage),
     roughness: 0.75,
   });
   const translucent = new THREE.MeshStandardMaterial({

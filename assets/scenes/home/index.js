@@ -12,7 +12,7 @@ import { cabinets, deskChair, desks } from '../cabinets/plan.js';
 import { buildCabinets, loadCabinetSamples } from '../cabinets/overview.js';
 import { buildRoomDoors } from '../room-doors/overview.js';
 import { roomDoorOptions, roomDoorViews, roomDoors } from '../room-doors/plan.js';
-import timberPhoto from '../room-doors/tatami-door-reference.png';
+import timberPhoto from '../room-doors/tatami-wood.webp';
 import { buildLighting } from '../lighting/overview.js';
 import { mountPlumbingControls } from '../bathroom/plumbing-controls.js';
 import { buildHome } from './model.js';
@@ -20,9 +20,9 @@ import { beams, plan } from './plan.js';
 import { dining } from './dining.js';
 import { bedroomPlank } from './wood-floor.js';
 import { floorTiles } from './floor-tiles.js';
-import sharedTilePhoto from './shared-area-tile.png';
-import balconyTilePhoto from './balcony-tile.png';
-import woodPhoto from './bedroom-floor-reference.png';
+import sharedTilePhoto from './shared-area-tile.webp';
+import balconyTilePhoto from './balcony-tile.webp';
+import woodPhoto from './bedroom-floor.webp';
 import './styles.css';
 
 const center = [mm(plan.datum.width / 2), 0.25, mm(plan.datum.depth / 2)];
@@ -52,13 +52,11 @@ function beamWidth(beam) {
 }
 
 export async function loadHomeScene(pages = {}) {
-  const [wood, shared, balcony, timber, cabinetSamples] = await Promise.all([
-    ...[woodPhoto, sharedTilePhoto, balconyTilePhoto, timberPhoto].map(loadImage), loadCabinetSamples(),
-  ]);
-  return { mount: (context) => mount(context, { wood, shared, balcony, timber, cabinetSamples }, pages) };
+  const [wood, shared, balcony] = await Promise.all([woodPhoto, sharedTilePhoto, balconyTilePhoto].map(loadImage));
+  return { mount: (context) => mount(context, { wood, shared, balcony }, pages) };
 }
 
-function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceilingPage, roomDoorsPage, cabinetsPage, balconyPage, airConditioningPage }) {
+function mount({ viewport, panel, viewButtons, view }, images, { lightingPage, ceilingPage, roomDoorsPage, cabinetsPage, balconyPage, airConditioningPage }) {
   const options = {
     fullHeight: false, showBeams: false, showLabels: true, topView: false,
     showCeilings: false, showLighting: true, lightsOn: lightingSelection.master,
@@ -67,6 +65,7 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
   };
   let activeRegion;
   let activeView;
+  let navigate;
   let disposed = false;
   const regionTags = regions.map((region) => labelIn(
     viewport, region.name, region.retainedFloor ? 'home-label-retained' : '',
@@ -87,9 +86,7 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
     buildAirConditioners(viewer.scene);
     const buttons = new Map();
     const regionButtons = new Map();
-    const detailLayers = [
-      buildRoomDoors(viewer.scene, images.timber), buildCabinets(viewer.scene, images.cabinetSamples),
-    ];
+    const detailLayers = [];
 
     function updateLayers() {
       model.setLayers(options);
@@ -323,20 +320,20 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
       updateLayers();
       viewer.requestRender();
     });
-    if (balconyPage) buttons.get('balcony-arch').click();
-    else if (airConditioningPage) buttons.get('ac-living').click();
-    else if (cabinetsPage) buttons.get('cabinet-display').click();
-    else if (roomDoorsPage) buttons.get('door-tatami').click();
-    else if (ceilingPage) buttons.get('lighting-sky').click();
-    else if (lightingPage) selectView('top', views.top);
-    else selectView('overview', views.overview);
+    const defaultView = balconyPage ? 'balcony-arch'
+      : airConditioningPage ? 'ac-living'
+      : cabinetsPage ? 'cabinet-display'
+      : roomDoorsPage ? 'door-tatami'
+      : ceilingPage ? 'lighting-sky'
+      : lightingPage ? 'top' : 'overview';
+    navigate = (id) => (buttons.get(id) ?? regionButtons.get(id) ?? buttons.get(defaultView)).click();
+    navigate(view);
+
     const previewStatus = panel.querySelector('[data-preview-status]');
-    for (const region of regions) {
-      for (const load of region.loaders) load().then(({ buildOverview }) => {
+    function addDetails(promise, build) {
+      promise.then((data) => {
         if (disposed) return;
-        const { walls, contents, setLayers } = buildOverview(region);
-        if (walls?.length) model.addRegionWalls(region.draftWalls, walls);
-        if (contents) viewer.scene.add(contents);
+        const setLayers = build(data);
         if (setLayers) detailLayers.push(setLayers);
         updateLayers();
         viewer.requestRender();
@@ -345,6 +342,16 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
         console.error(error);
         previewStatus.hidden = false;
         previewStatus.textContent = '部分分区模型加载失败，仍可打开详细场景。';
+      });
+    }
+    addDetails(loadImage(timberPhoto), (timber) => buildRoomDoors(viewer.scene, timber));
+    addDetails(loadCabinetSamples(), (samples) => buildCabinets(viewer.scene, samples));
+    for (const region of regions) {
+      for (const load of region.loaders) addDetails(load(), ({ buildOverview }) => {
+        const { walls, contents, setLayers } = buildOverview(region);
+        if (walls?.length) model.addRegionWalls(region.draftWalls, walls);
+        if (contents) viewer.scene.add(contents);
+        return setLayers;
       });
     }
   } catch (error) {
@@ -380,6 +387,7 @@ function mount({ viewport, panel, viewButtons }, images, { lightingPage, ceiling
   }
 
   return {
+    navigate,
     dispose() {
       disposed = true;
       viewer.dispose();

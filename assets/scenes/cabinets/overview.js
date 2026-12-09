@@ -5,9 +5,9 @@ import { material as oakSample } from '../hidden-door/config.js';
 import { isLightOn, lightingSelection } from '../lighting/plan.js';
 import { cabinets, deskChair, desks, displayLight } from './plan.js';
 import { buildDeskChairs } from './chairs.js';
-import snackUrl from './snack-reference.png';
-import tvUrl from './tv-reference.png';
-import wineUrl from './wine-reference.png';
+import snackUrl from './snack-wood.webp';
+import tvUrl from './tv-wood.webp';
+import wineUrl from './wine-wood.webp';
 
 export async function loadCabinetSamples() {
   const [oak, snack, television, wine] = await Promise.all([oakSample.url, snackUrl, tvUrl, wineUrl].map(loadImage));
@@ -17,13 +17,13 @@ export async function loadCabinetSamples() {
 export function buildCabinets(scene, samples) {
   const contents = new THREE.Group();
   scene.add(contents);
-  const wood = (image, crop, color = 0xffffff) => new THREE.MeshStandardMaterial({
-    map: sampleTexture(image, crop), color, roughness: 0.67,
+  const wood = (image, color = 0xffffff) => new THREE.MeshStandardMaterial({
+    map: sampleTexture(image), color, roughness: 0.67,
   });
-  const oak = wood(samples.oak, oakSample.sample, 0xffe7ce);
-  const snackWood = wood(samples.snack, [284, 305, 8, 250], 0xe1c6b2);
-  const tvWood = wood(samples.television, [864, 805, 190, 41]);
-  const wineWood = wood(samples.wine, [108, 256, 53, 155]);
+  const oak = wood(samples.oak, 0xffe7ce);
+  const snackWood = wood(samples.snack, 0xe1c6b2);
+  const tvWood = wood(samples.television);
+  const wineWood = wood(samples.wine);
   const metal = new THREE.MeshStandardMaterial({ color: 0x302923, roughness: 0.52, metalness: 0.55 });
   const glass = new THREE.MeshStandardMaterial({ color: 0x8a5332, transparent: true, opacity: 0.35, roughness: 0.22, depthWrite: false });
   const ribbedGlass = new THREE.MeshStandardMaterial({ color: 0x515956, transparent: true, opacity: 0.49, roughness: 0.32, depthWrite: false });
@@ -32,7 +32,7 @@ export function buildCabinets(scene, samples) {
   const bookColors = [0x695143, 0xa99068, 0x64746b, 0xd9cec0, 0x534c42].map((color) =>
     new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
   const ceramic = new THREE.MeshStandardMaterial({ color: 0xc9b69e, roughness: 0.53 });
-  const deskWood = wood(samples.oak, oakSample.sample, 0xeeddc4);
+  const deskWood = wood(samples.oak, 0xeeddc4);
   const deskFrame = new THREE.MeshStandardMaterial({ color: 0x333437, roughness: 0.68, metalness: 0.35 });
   const electronics = new THREE.MeshStandardMaterial({ color: 0x232529, roughness: 0.64 });
   const screen = new THREE.MeshStandardMaterial({

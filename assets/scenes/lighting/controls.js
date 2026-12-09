@@ -35,9 +35,7 @@ function skyComparison(ceilingPage) {
       ${ceilingPage ? `
       <button type="button" class="button" data-sky-only>只开青空灯</button>
       <output class="home-region-note" data-sky-readout></output>
-      <p class="home-region-note">晴天与暖阳参照两张实装照。墙面上沿较亮，两侧和下方逐渐过渡，蓝天在灯口和附近墙顶形成冷色漫射。</p>
-      <a class="tile-link" href="https://page.yeelight.com/skylight.html" target="_blank" rel="noreferrer">易来青空灯光学原理</a>
-      <a class="tile-link" href="https://sdj.alighting.com/Product/show/6655.html" target="_blank" rel="noreferrer">易来 190 mm 系列资料</a>`
+      <p class="home-region-note">晴天与暖阳参照两张实装照。墙面上沿较亮，两侧和下方逐渐过渡，蓝天在灯口和附近墙顶形成冷色漫射。</p>`
       : '<a class="tile-link" href="#ceiling">吊顶与青空灯对比</a>'}
     </section>`;
 }
@@ -173,10 +171,5 @@ export function lightingPanel(lightingPage, ceilingPage) {
       <p class="home-region-note">公开资料每盏：${down.model} ${down.lumens} lm，E20 泛光 ${flood.lumens} lm，六头格栅 ${grille.lumens} lm。射灯 ${spot.model} 暂借同系列 24° 款的 ${spot.lumens} lm 估光。</p>
       <p class="home-region-note">普瑞 96 灯珠的成品光通量待铭牌，暂用 ${stripModel.lumensPerMeter} lm/m 作参考，隐藏灯带按间接反射预览。</p>
       <p class="home-region-note">新报价为 ${spot.quotedQuantity} 盏射灯、${down.quotedQuantity} 盏筒灯。5 盏筒灯用于餐厅 3 盏和卫生间门口 2 盏。客厅与走道合计仍需 5 盏射灯，较新报价多 2 盏。</p>
-      <div class="tile-nav">
-        <a class="tile-link" href="https://en.yeelight.com/d-series-spotlight-downlight/" target="_blank" rel="noreferrer">D 系列筒射灯</a>
-        <a class="tile-link" href="https://cn.yeelight.com/zh_CN/pro-detail?id=49" target="_blank" rel="noreferrer">E20 磁吸格栅</a>
-        <a class="tile-link" href="https://page.yeelight.com/skylight.html" target="_blank" rel="noreferrer">青空灯</a>
-      </div>
     </section>` : ''}`;
 }

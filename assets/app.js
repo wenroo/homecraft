@@ -1,5 +1,5 @@
 import { scenes } from './scenes/catalog.js';
-import { createComparisonImage } from './shared/comparison.js';
+import { navigation } from './scenes/navigation.js';
 
 const sidebar = document.querySelector('.sidebar');
 const sidebarToggle = document.querySelector('#sidebar-toggle');
@@ -68,23 +68,52 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-const links = scenes.map((entry) => {
+const sceneById = new Map(scenes.map((entry) => [entry.id, entry]));
+const links = new Map();
+
+function menuNode({ id, view, label, children }, ancestors = []) {
+  if (children) {
+    const branch = document.createElement('details');
+    branch.className = 'menu-branch';
+    branch.open = ancestors.length === 0;
+    const summary = document.createElement('summary');
+    summary.textContent = label;
+    const list = document.createElement('ul');
+    for (const child of children) {
+      const row = document.createElement('li');
+      row.append(menuNode(child, [...ancestors, branch]));
+      list.append(row);
+    }
+    branch.append(summary, list);
+    return branch;
+  }
+
   const link = document.createElement('a');
-  link.href = `#${entry.id}`;
+  link.href = `#${id}${view ? `/${view}` : ''}`;
   link.className = 'scene-link';
-  const name = document.createElement('span');
-  name.textContent = entry.title;
-  const group = document.createElement('small');
-  group.textContent = entry.room;
-  link.append(name, group);
+  link.textContent = label ?? sceneById.get(id).title;
   link.addEventListener('click', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     if (narrow.matches) setSidebar(false);
     title.focus({ preventScroll: true });
   });
-  menu.append(link);
+  links.set(link.hash, { link, ancestors });
   return link;
-});
+}
+menu.append(menuNode(navigation));
+
+function currentRoute() {
+  const [id, view] = location.hash.slice(1).split('/');
+  const entry = sceneById.get(id) ?? scenes[0];
+  return { entry, view: entry.id === id ? view : undefined };
+}
+
+function showMenuSelection(entry, view) {
+  const selected = links.get(view ? `#${entry.id}/${view}` : `#${entry.id}`) ?? links.get(`#${entry.id}`);
+  for (const { link } of links.values()) link.removeAttribute('aria-current');
+  selected.link.setAttribute('aria-current', 'page');
+  for (const branch of selected.ancestors) branch.open = true;
+}
 
 function syncComparison() {
   const hasReference = references.has(scene.id);
@@ -95,8 +124,13 @@ function syncComparison() {
 }
 
 async function loadScene() {
-  const next = scenes.find(({ id }) => location.hash === `#${id}`) ?? scenes[0];
-  if (next.id === pendingId || next.id === shownId) return;
+  const { entry: next, view } = currentRoute();
+  showMenuSelection(next, view);
+  if (next.id === pendingId) return;
+  if (next.id === shownId) {
+    mounted.navigate?.(view);
+    return;
+  }
   const loadId = ++loading;
   pendingId = next.id;
   shownId = undefined;
@@ -114,10 +148,6 @@ async function loadScene() {
   title.textContent = next.title;
   description.textContent = next.description;
   document.title = `${next.room} · ${next.title} | 家装方案`;
-  links.forEach((link) => {
-    if (link.hash === `#${next.id}`) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
   setPanel(false);
   sceneStatus.textContent = '正在加载场景…';
 
@@ -126,7 +156,7 @@ async function loadScene() {
     const { mount } = await next.load();
     if (loading !== loadId) return;
     stage = 'mount';
-    mounted = mount({ viewport, panel, viewButtons });
+    mounted = mount({ viewport, panel, viewButtons, view: currentRoute().view });
     compareToolbar.hidden = !mounted.captureComparison;
     panelToggle.hidden = !panel.childElementCount;
     if (mounted.captureComparison) syncComparison();
@@ -157,6 +187,8 @@ exportButton.addEventListener('click', async () => {
   exporting = true;
   syncComparison();
   try {
+    const { createComparisonImage } = await import('./shared/comparison.js');
+    if (mounted !== active) return;
     const { blob, filename } = await createComparisonImage(scene, active.captureComparison(references.get(scene.id)));
     if (mounted !== active) return;
     downloadLink.href = URL.createObjectURL(blob);

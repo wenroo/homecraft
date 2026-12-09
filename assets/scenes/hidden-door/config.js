@@ -24,9 +24,7 @@ export const doorWall = {
 export const material = {
   label: '高庭橡木',
   code: 'BS-8929',
-  // 只从原样板照取木纹，避开印字、边框和右侧标签。
-  sample: [185, 38, 715, 1220],
-  url: new URL('./oak-sample.jpg', import.meta.url).href,
+  url: new URL('./oak-grain.webp', import.meta.url).href,
 };
 
 export const styles = {

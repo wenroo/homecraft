@@ -14,8 +14,7 @@ export const entryDoor = {
 
 export const doorFinish = {
   label: '参考图深灰竖纹',
-  rect: [216, 557, 264, 980],
-  url: new URL('./security-door-reference.png', import.meta.url).href,
+  url: new URL('./door-grain.webp', import.meta.url).href,
 };
 
 export const entryOptions = { angle: 0 };

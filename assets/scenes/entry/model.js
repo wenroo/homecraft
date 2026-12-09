@@ -14,8 +14,8 @@ export function buildSecurityEntry(scene, samples, { context = true } = {}) {
   const room = new THREE.Group();
   scene.add(room);
 
-  const oak = new THREE.MeshStandardMaterial({ map: sampleTexture(samples.oak, oakSample.sample), roughness: 0.76 });
-  const darkGrain = new THREE.MeshStandardMaterial({ map: sampleTexture(samples.metal, doorFinish.rect), roughness: 0.63, metalness: 0.22 });
+  const oak = new THREE.MeshStandardMaterial({ map: sampleTexture(samples.oak), roughness: 0.76 });
+  const darkGrain = new THREE.MeshStandardMaterial({ map: sampleTexture(samples.metal), roughness: 0.63, metalness: 0.22 });
   const frame = new THREE.MeshStandardMaterial({ color: 0x25282b, roughness: 0.55, metalness: 0.38 });
   const bevel = new THREE.MeshStandardMaterial({ color: 0x46494c, roughness: 0.54, metalness: 0.35 });
   const seal = new THREE.MeshStandardMaterial({ color: 0x131416, roughness: 0.82 });

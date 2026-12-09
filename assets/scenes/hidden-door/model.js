@@ -9,7 +9,7 @@ import { doorWall, material } from './config.js';
 export const loadOakSample = () => loadImage(material.url);
 
 export function buildDoorWall(scene, image, { dimensions: d = doorWall, width = d.width, context = true } = {}) {
-  const texture = sampleTexture(image, material.sample);
+  const texture = sampleTexture(image);
   const room = new THREE.Group();
   scene.add(room);
   const casing = new THREE.MeshStandardMaterial({ color: 0x453e36, roughness: 0.72 });
