@@ -11,6 +11,7 @@ export function disposeTree(root) {
   root.traverse((object) => {
     if (object.geometry) geometries.add(object.geometry);
     if (object.material) [object.material].flat().forEach((material) => materials.add(material));
+    if (object.isInstancedMesh) object.dispose();
     object.shadow?.dispose();
   });
   geometries.forEach((geometry) => geometry.dispose());
@@ -32,12 +33,15 @@ export function createViewer(container, {
     ? new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 100)
     : null;
   let camera = orthographicCamera ?? perspectiveCamera;
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.localClippingEnabled = localClipping;
   const touch = matchMedia('(any-pointer: coarse)').matches;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
+  const renderer = new THREE.WebGLRenderer({ antialias: !touch });
+  renderer.localClippingEnabled = localClipping;
+  const displayRatio = window.devicePixelRatio || 1;
+  const pixelRatio = Math.min(displayRatio, touch ? 1.25 : 2);
   renderer.setPixelRatio(pixelRatio);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposure;
@@ -57,7 +61,7 @@ export function createViewer(container, {
   container.append(canvas, recovery);
 
   const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
+  controls.enableDamping = !touch;
   controls.dampingFactor = 0.08;
   controls.minDistance = 0.55;
   controls.maxDistance = maxDistance;
@@ -69,7 +73,7 @@ export function createViewer(container, {
   let viewSpan = 15;
   let viewFov = 42;
 
-  function requestRender() {
+  function queueFrame() {
     if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
@@ -79,8 +83,26 @@ export function createViewer(container, {
     });
   }
 
-  controls.addEventListener('change', requestRender);
-  controls.addEventListener('start', () => onOrbit?.());
+  // 场景变动需要重新绘制光源阴影，相机转动和缩放复用现有阴影。
+  function requestRender() {
+    renderer.shadowMap.needsUpdate = true;
+    queueFrame();
+  }
+
+  function setPixelRatio(next) {
+    if (renderer.getPixelRatio() === next) return;
+    renderer.setPixelRatio(next);
+    queueFrame();
+  }
+
+  controls.addEventListener('change', queueFrame);
+  controls.addEventListener('start', () => {
+    if (touch) setPixelRatio(Math.min(pixelRatio, 0.85));
+    onOrbit?.();
+  });
+  controls.addEventListener('end', () => {
+    if (touch) setPixelRatio(pixelRatio);
+  });
 
   function showRecovery() {
     recovery.hidden = false;
@@ -115,7 +137,7 @@ export function createViewer(container, {
     const { clientWidth: width, clientHeight: height } = container;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
-    requestRender();
+    queueFrame();
   }
 
   const observer = new ResizeObserver(resize);
@@ -128,7 +150,7 @@ export function createViewer(container, {
     setView({ position, target, span, fov, maxPolarAngle = defaultPolarAngle }) {
       controls.enableDamping = false;
       controls.update();
-      controls.enableDamping = true;
+      controls.enableDamping = !touch;
       camera = fov ? perspectiveCamera : (orthographicCamera ?? perspectiveCamera);
       controls.object = camera;
       controls.maxPolarAngle = maxPolarAngle;
@@ -143,14 +165,20 @@ export function createViewer(container, {
     },
     capture() {
       // 同一帧内复制 WebGL 画布，无需持续保留绘图缓冲区。
-      renderer.render(scene, camera);
-      const source = renderer.domElement;
-      const image = document.createElement('canvas');
-      const scale = Math.min(1, 1200 / Math.max(source.width, source.height));
-      image.width = Math.max(1, Math.round(source.width * scale));
-      image.height = Math.max(1, Math.round(source.height * scale));
-      image.getContext('2d').drawImage(source, 0, 0, image.width, image.height);
-      return image;
+      const currentRatio = renderer.getPixelRatio();
+      if (touch) setPixelRatio(Math.min(displayRatio, 1.5));
+      try {
+        renderer.shadowMap.needsUpdate = true;
+        renderer.render(scene, camera);
+        const image = document.createElement('canvas');
+        const scale = Math.min(1, 1200 / Math.max(canvas.width, canvas.height));
+        image.width = Math.max(1, Math.round(canvas.width * scale));
+        image.height = Math.max(1, Math.round(canvas.height * scale));
+        image.getContext('2d').drawImage(canvas, 0, 0, image.width, image.height);
+        return image;
+      } finally {
+        setPixelRatio(currentRatio);
+      }
     },
     dispose() {
       observer.disconnect();

@@ -50,6 +50,32 @@ export function buildCabinets(scene, samples) {
     return piece;
   }
 
+  // 合并同一件家具上材质相同的固定板件，玻璃仍逐件排序。
+  function batchBoxes(furniture) {
+    furniture.updateMatrixWorld(true);
+    const inverse = furniture.matrixWorld.clone().invert();
+    const groups = new Map();
+    furniture.traverse((mesh) => {
+      if (mesh.geometry !== unitBox || mesh.material.transparent) return;
+      const key = `${mesh.material.id}:${mesh.castShadow}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(mesh);
+    });
+    const matrix = new THREE.Matrix4();
+    for (const meshes of groups.values()) {
+      if (meshes.length < 2) continue;
+      const [first] = meshes;
+      const batch = new THREE.InstancedMesh(unitBox, first.material, meshes.length);
+      batch.castShadow = first.castShadow;
+      batch.receiveShadow = first.receiveShadow;
+      meshes.forEach((mesh, i) => {
+        batch.setMatrixAt(i, matrix.multiplyMatrices(inverse, mesh.matrixWorld));
+        mesh.removeFromParent();
+      });
+      furniture.add(batch);
+    }
+  }
+
   function panel(parent, width, height, y, z, material) {
     return box(parent, [0, y, z], [width, height, 20], material);
   }
@@ -246,6 +272,7 @@ export function buildCabinets(scene, samples) {
     object.position.set(mm(spec.x), mm(2), mm(spec.z));
     object.rotation.y = spec.facing * Math.PI / 2;
     builders[key](object, spec);
+    batchBoxes(object);
     object.traverse(({ material }) => { if (material?.userData.warmBacking) backing.add(material); });
     contents.add(object);
   }
@@ -269,7 +296,10 @@ export function buildCabinets(scene, samples) {
       box(desk, [legX, frameHeight - 18, depth / 2], [42, 36, depth - 104], deskFrame);
     }
     box(desk, [0, frameHeight - 24, 95], [width - 160, 48, 35], deskFrame);
-    if (!monitors) return;
+    if (!monitors) {
+      batchBoxes(desk);
+      return;
+    }
 
     for (let i = 0; i < monitors; i++) {
       const monitor = new THREE.Group();
@@ -302,6 +332,7 @@ export function buildCabinets(scene, samples) {
     }
     box(desk, [247, height + 2, depth - 143], [188, 4, 181], deskFrame);
     box(desk, [247, height + 16, depth - 145], [60, 24, 103], electronics);
+    batchBoxes(desk);
   }
 
   const { secondary, living } = desks;

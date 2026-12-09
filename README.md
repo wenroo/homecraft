@@ -21,6 +21,22 @@ npm run dev
 
 用一根手指转动，双指捏合缩放，双指拖动平移。紧凑布局下点击「参数与尺寸」展开设置，收起后可继续操作模型。导出对比图时先生成，再点「保存 PNG」。
 
+### 从 GitHub 更新服务器
+
+在 Drupal 的公开目录之外克隆一次源码。例如 Drupal 在 `~/juniorgrade3`，可以把源码放在同级的 `~/homecraft-src`。
+
+```sh
+git clone https://github.com/wenroo/homecraft.git ~/homecraft-src
+```
+
+之后在服务器执行一行即可拉取、构建并发布到现有子目录。
+
+```sh
+cd ~/homecraft-src && git pull --ff-only && npm ci && npm run deploy -- "$HOME/juniorgrade3/web/homecraft"
+```
+
+将末尾路径换成服务器上的实际发布目录。构建完成后会先发布资源，再更新 HTML 入口，旧资源保留供已打开的页面使用。原访问地址可以继续使用。
+
 ## 全屋模型
 
 [plan.js](assets/scenes/home/plan.js) 记录了根据墙体定位图 P-01 转录的底板外轮廓、墙段、洞口、梁和分区定位。坐标单位为毫米，X 向东，Z 向南。图纸标注的 8914 × 11112 mm 是平面基准跨度，包含外墙后的模型外包尺寸有所不同。
