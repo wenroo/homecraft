@@ -23,19 +23,21 @@ npm run dev
 
 ### 从 GitHub 更新服务器
 
-在 Drupal 的公开目录之外克隆一次源码。例如 Drupal 在 `~/juniorgrade3`，可以把源码放在同级的 `~/homecraft-src`。
+服务器从 `deploy` 分支读取已构建的静态网页。首次在 Drupal 的公开目录之外克隆一次。
 
 ```sh
-git clone https://github.com/wenroo/homecraft.git ~/homecraft-src
+git clone --branch deploy --single-branch https://github.com/wenroo/homecraft.git ~/homecraft-deploy
 ```
 
-之后在服务器执行一行即可拉取、构建并发布到现有子目录。
+首次部署和后续更新都使用同一条命令。将末尾路径换成服务器上现有的 `homecraft` 目录。
 
 ```sh
-cd ~/homecraft-src && git pull --ff-only && npm ci && npm run deploy -- "$HOME/juniorgrade3/web/homecraft"
+cd ~/homecraft-deploy && git pull --ff-only && sh publish.sh "$HOME/juniorgrade3/web/homecraft"
 ```
 
-将末尾路径换成服务器上的实际发布目录。构建完成后会先发布资源，再更新 HTML 入口，旧资源保留供已打开的页面使用。原访问地址可以继续使用。
+服务器只需 Git 和 Shell。发布时先复制资源，再更新网页入口。已打开的页面仍可读取旧资源，原访问地址可继续使用。
+
+源码更新后，在开发机的 Git 检出目录运行 `npm ci && npm run release`，即可构建并更新 GitHub 的 `deploy` 分支。开发机需要 Node.js 和该仓库的推送权限。也可以在具备 Node.js 的服务器上从源码运行 `npm run deploy -- /网站目录/homecraft`。
 
 ## 全屋模型
 
