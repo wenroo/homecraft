@@ -252,6 +252,13 @@ function mount({ viewport, panel, viewButtons, view }, images, { lightingPage, c
         }, region.id);
       });
       panel.querySelector('.home-region-list').append(button);
+      if (details?.id === 'bathroom') {
+        const brief = document.createElement('a');
+        brief.className = 'choice';
+        brief.href = '#shower-alignment';
+        brief.textContent = '花洒偏位 · 工长沟通';
+        panel.querySelector('.home-region-list').append(brief);
+      }
       if (!details) regionButtons.set(region.id, button);
       if (region.interiorView) {
         const focus = document.createElement('button');

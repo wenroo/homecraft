@@ -26,7 +26,7 @@ export const scenes = [
     room: '全屋',
     title: '施工资料',
     description: '统筹清单、施工交底和现场图纸',
-    load: () => import('./documents/index.js').then(({ loadDocuments }) => loadDocuments()),
+    load: () => import('./documents/index.js'),
   },
   {
     id: 'ceiling',
@@ -86,6 +86,14 @@ export const scenes = [
     documentView: true,
     description: '正对 D 墙 · 毛坯水口实测与贴砖后留白对照',
     load: () => import('./shower/field-layout-page.js'),
+  },
+  {
+    id: 'shower-alignment',
+    room: '西侧卫生间',
+    title: '花洒偏位 · 工长沟通',
+    description: '完成面复尺、移管与玻璃挡水方案',
+    documentView: true,
+    load: () => import('./shower/alignment-page.js'),
   },
   {
     id: 'tiles',

@@ -1,5 +1,5 @@
 // 保留用户上传的现场测量基准，供更换花洒或调整 3D 预览位置时核对。
-const survey = {
+export const showerSurvey = {
   width: 800,
   returnDepth: 230,
   hotX: 365,
@@ -11,6 +11,7 @@ const survey = {
   finishRightX: 782,
 };
 
+const survey = showerSurvey;
 const coldX = survey.hotX + survey.portSpacing;
 const roughCenter = survey.width / 2;
 const waterCenter = (survey.hotX + coldX) / 2;

@@ -16,7 +16,7 @@ npm run dev
 ## 服务器部署与 iPad
 
 1. 在本地或构建机运行 `npm ci && npm run build`。
-2. 将 `dist/` 内的 `index.html`、`1_1_3d.html` 和 `assets/` 一起上传到已有 HTTPS 站点根目录或子目录。服务器只需提供静态文件，保留 `assets/` 的相对路径，并确保 `.js` 返回 JavaScript MIME 类型。各场景通过 URL 的 `#` 片段切换。
+2. 将 `dist/` 内的 `index.html`、`1_1_3d.html`、`assets/` 和施工资料的 `construction-files.php` 上传到已有 HTTPS 站点下的 `homecraft/`。各场景通过 URL 的 `#` 片段切换。
 3. 如果发布到 `/homecraft/`，iPad Safari 打开 `https://你的域名/homecraft/#home`。也可以收藏 `#bathroom`、`#shower` 或 `#ceiling` 的直达地址。建议使用当前版本的 iPadOS Safari，生产构建目标包含 Safari 16.4。
 
 用一根手指转动，双指捏合缩放，双指拖动平移。紧凑布局下点击「参数与尺寸」展开设置，收起后可继续操作模型。导出对比图时先生成，再点「保存 PNG」。
@@ -35,13 +35,17 @@ git clone --branch deploy --single-branch https://github.com/wenroo/homecraft.gi
 cd ~/homecraft-deploy && git pull --ff-only && sh publish.sh "$HOME/juniorgrade3/web/homecraft"
 ```
 
-服务器只需 Git 和 Shell。发布时先复制资源，再更新网页入口。已打开的页面仍可读取旧资源，原访问地址可继续使用。
+发布命令使用 Git 和 Shell，施工资料由 Drupal 所在站点的 PHP 服务提供。发布时先复制资源，再更新网页入口。
 
 源码更新后，在开发机的 Git 检出目录运行 `npm ci && npm run release`，即可构建并更新 GitHub 的 `deploy` 分支。开发机需要 Node.js 和该仓库的推送权限。也可以在具备 Node.js 的服务器上从源码运行 `npm run deploy -- /网站目录/homecraft`。
 
 ## 施工资料
 
-侧栏的「施工资料」读取站点目录下的 `documents/index.json`。本地预览和服务器部署都将资料包的 `documents/` 放在各自的 `index.html` 旁边。清单中的文件路径相对于 `documents/`，工作簿可配网页预览和 Excel 原件，PDF 由浏览器打开。资料目录独立于 GitHub 的静态构建分支，更新 Homecraft 时会保留服务器上已上传的资料。
+「施工资料」输入共享口令后打开清单、工作表和 PDF。切到其他菜单时锁定，返回需要重新输入口令。服务端对清单和每份文件都验证浏览器会话。资料和口令文件独立于 GitHub。
+
+- 本地把资料包放在项目的 `documents/`，口令单独写在 `documents/.pin`。Vite 开发及预览服务提供验证。
+- Drupal 站点首次启用时，把原来的 `~/juniorgrade3/web/homecraft/documents` 移到 `~/juniorgrade3/homecraft-documents`。如果资料尚未上传，直接上传到后者。把口令单独写入该目录的 `.pin`，让 PHP 服务账户有读取权限。保留原清单 `index.json` 和对应文件名。
+- 站点需通过 HTTPS 提供页面，并让现有 PHP 服务执行 `/homecraft/construction-files.php`。用未登录窗口检查原 `/homecraft/documents/` 链接已失效，直接请求 `/homecraft/construction-files.php?file=lighting-final.pdf` 返回 401，再从「施工资料」验证口令和 PDF 预览。
 
 ## 全屋模型
 

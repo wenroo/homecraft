@@ -10,13 +10,18 @@ if (!outputDirectory) {
 
 const target = resolve(outputDirectory);
 const build = fileURLToPath(new URL('../dist/', import.meta.url));
-const entryFiles = ['index.html', '1_1_3d.html'];
+const entryFiles = ['construction-files.php', '1_1_3d.html', 'index.html'];
 
 const containsDrupal = await access(join(target, 'index.php')).then(() => true, (error) => {
   if (error.code === 'ENOENT') return false;
   throw error;
 });
 if (containsDrupal) throw new Error('请指定 Drupal 公开目录下的 homecraft 子目录。');
+const hasPublicDocuments = await access(join(target, 'documents')).then(() => true, (error) => {
+  if (error.code === 'ENOENT') return false;
+  throw error;
+});
+if (hasPublicDocuments) throw new Error('请先把原施工资料移出网站公开目录，操作见 README 的施工资料部分。');
 
 const assets = await readdir(join(build, 'assets'), { recursive: true, withFileTypes: true });
 await Promise.all(entryFiles.map((name) => access(join(build, name))));
