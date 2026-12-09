@@ -4,8 +4,9 @@ import { createTileTexture } from '../../shared/tile-texture.js';
 
 export const floorTiles = {
   shared: {
-    width: 800, depth: 800,
-    grout: '#b2ada5', color: 0xffffff, roughness: 0.36,
+    label: '带纹奶油白砖',
+    width: 600, depth: 600,
+    grout: '#b2ada5', color: 0xfff5e5, roughness: 0.36,
   },
   balcony: {
     label: '煦暖', code: 'NTD150700005Y', finish: '亚光',

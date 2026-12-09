@@ -197,7 +197,7 @@ function mount({ viewport, panel, viewButtons, view }, images, { lightingPage, c
       </section>
       <section class="panel-section">
         <h2>公区地砖</h2>
-        <p class="home-region-note">客厅、餐厅和走道通铺带纹白砖，预览按 ${floorTiles.shared.width} × ${floorTiles.shared.depth} mm 排版。</p>
+        <p class="home-region-note">客厅、餐厅和走道通铺${floorTiles.shared.label}，按 ${floorTiles.shared.width} × ${floorTiles.shared.depth} mm 排版。</p>
         <p class="home-region-note">南阳台与原拉门洞口铺 ${floorTiles.balcony.label} ${floorTiles.balcony.code}，${floorTiles.balcony.depth} × ${floorTiles.balcony.width} mm ${floorTiles.balcony.finish}。换砖线对齐洞口客厅侧。</p>
       </section>
       <section class="panel-section">
