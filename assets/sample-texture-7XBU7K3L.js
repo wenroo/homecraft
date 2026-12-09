@@ -1,0 +1,1 @@
+import{C as c,f as r}from"./viewer-rFCgR3Vm.js";async function m(a){const e=new Image;return e.src=a,await e.decode(),e}function d(a,e){const t=document.createElement("canvas"),[,,o,s]=e;t.width=o,t.height=s,t.getContext("2d").drawImage(a,...e,0,0,o,s);const n=new c(t);return n.colorSpace=r,n.anisotropy=8,n}export{m as l,d as s};

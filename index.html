@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101918">
+  <title>家装方案预览</title>
+  <script type="module" crossorigin src="./assets/main-DkiPEaze.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-ChXaZilp.css">
+</head>
+<body>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="装修空间">
+      <div class="sidebar-header">
+        <span class="sidebar-title">家装方案</span>
+        <button class="icon-button" id="sidebar-toggle" type="button" aria-controls="scene-menu" aria-expanded="true" aria-label="收起左侧菜单">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+      </div>
+      <nav id="scene-menu" aria-label="场景"></nav>
+    </aside>
+    <main class="main" id="main">
+      <header class="page-header">
+        <div>
+          <p class="room" id="room-name"></p>
+          <h1 id="scene-title" tabindex="-1">家装方案预览</h1>
+          <p class="scene-description" id="scene-description"></p>
+        </div>
+        <button class="button panel-toggle" id="panel-toggle" type="button" aria-controls="scene-panel" aria-expanded="false" hidden>参数与尺寸</button>
+      </header>
+      <div class="scene-layout">
+        <section class="preview" aria-label="3D 预览">
+          <div id="view-buttons" class="view-buttons" aria-label="预设视角"></div>
+          <p class="touch-guide">单指转动 · 双指捏合缩放 · 双指拖动平移</p>
+          <div class="viewport" id="viewport"></div>
+          <div class="compare-toolbar" id="compare-toolbar" hidden>
+            <div class="compare-actions">
+              <button class="button" id="save-reference" type="button">设为方案 A</button>
+              <button class="button primary" id="export-comparison" type="button" disabled>导出 A/B 对比图</button>
+              <a class="button download-link" id="download-comparison" hidden>保存 PNG</a>
+            </div>
+            <p id="compare-status" class="compare-status" role="status"></p>
+          </div>
+        </section>
+        <aside class="scene-panel" id="scene-panel" aria-label="参数与尺寸"></aside>
+      </div>
+      <p id="scene-status" class="scene-status" role="status">正在加载场景…</p>
+    </main>
+  </div>
+  <main class="file-access" id="file-access" hidden>
+    <h1>通过本地服务打开家装预览</h1>
+    <p>浏览器会限制从本地文件直接加载 3D 模块。请打开项目的本地预览地址。</p>
+    <p><a href="http://localhost:5173/#home">打开全屋预览</a></p>
+    <p>如果地址暂时打不开，在项目目录的终端运行 <code>npm run dev</code>，并保持终端运行。</p>
+  </main>
+  <script>
+    if (location.protocol === 'file:') {
+      document.querySelector('.workspace').hidden = true;
+      document.querySelector('#file-access').hidden = false;
+    }
+  </script>
+  <noscript>请启用 JavaScript 后打开家装方案预览。</noscript>
+</body>
+</html>
