@@ -41,7 +41,7 @@ cd ~/homecraft-deploy && git pull --ff-only && sh publish.sh "$HOME/juniorgrade3
 
 ## 施工资料
 
-侧栏的「施工资料」读取站点目录下的 `documents/index.json`。资料包解压后，`documents/` 与 `index.html` 同级。清单中的文件路径相对于 `documents/`，工作簿可配网页预览和 Excel 原件，PDF 由浏览器打开。资料目录独立于 GitHub 的静态构建分支，更新 Homecraft 时会保留服务器上已上传的资料。
+侧栏的「施工资料」读取站点目录下的 `documents/index.json`。本地预览和服务器部署都将资料包的 `documents/` 放在各自的 `index.html` 旁边。清单中的文件路径相对于 `documents/`，工作簿可配网页预览和 Excel 原件，PDF 由浏览器打开。资料目录独立于 GitHub 的静态构建分支，更新 Homecraft 时会保留服务器上已上传的资料。
 
 ## 全屋模型
 

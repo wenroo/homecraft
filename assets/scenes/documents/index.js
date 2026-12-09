@@ -2,10 +2,28 @@ import './styles.css';
 
 const folder = new URL('./documents/', document.baseURI);
 
+async function readDocumentIndex() {
+  const missing = '还没有施工资料。请把资料包中的 documents 文件夹放在 index.html 旁边。';
+  const unavailable = '施工资料清单暂时无法读取，请刷新页面重试。';
+  try {
+    const response = await fetch(new URL('index.json', folder), {
+      cache: 'no-cache',
+      headers: { Accept: 'application/json' },
+    });
+    if (response.status === 404 || response.ok && response.headers.get('content-type')?.includes('text/html')) {
+      return { documents: [], status: missing };
+    }
+    if (!response.ok) return { documents: [], status: unavailable };
+    const documents = await response.json();
+    if (!Array.isArray(documents)) return { documents: [], status: unavailable };
+    return { documents, status: missing };
+  } catch {
+    return { documents: [], status: unavailable };
+  }
+}
+
 export async function loadDocuments() {
-  const response = await fetch(new URL('index.json', folder), { cache: 'no-cache' });
-  const documents = response.ok ? await response.json() : [];
-  const status = response.status === 404 ? '还没有上传施工资料。' : '施工资料暂时无法读取，请刷新页面。';
+  const { documents, status } = await readDocumentIndex();
   return {
     mount({ viewport }) {
       const list = document.createElement('ul');

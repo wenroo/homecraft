@@ -1,0 +1,11 @@
+.shower-elevation { width: 100%; max-width: 860px; margin: 0 auto; background: white; }
+.is-documents:has(.shower-elevation) .preview { overflow: hidden; }
+
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  body:has(.shower-elevation) { background: white; }
+  body:has(.shower-elevation) :is(.sidebar, .page-header, .view-buttons, .touch-guide, .compare-toolbar, .scene-status) { display: none !important; }
+  body:has(.shower-elevation) :is(.workspace, .scene-layout) { display: block; }
+  body:has(.shower-elevation) :is(.workspace, .main, .preview, .viewport) { padding: 0; margin: 0; min-height: 0; height: auto; border: 0; background: white; }
+  .shower-elevation { max-width: 100%; break-inside: avoid; }
+}

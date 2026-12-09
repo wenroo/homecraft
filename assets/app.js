@@ -146,9 +146,9 @@ async function loadScene() {
   compareToolbar.hidden = true;
   panelToggle.hidden = true;
   scene = next;
-  const isDocuments = next.id === 'documents';
+  const isDocuments = Boolean(next.documentView);
   main.classList.toggle('is-documents', isDocuments);
-  preview.setAttribute('aria-label', isDocuments ? '施工资料列表' : '3D 预览');
+  preview.setAttribute('aria-label', isDocuments ? next.title : '3D 预览');
   room.textContent = next.room;
   title.textContent = next.title;
   description.textContent = next.description;

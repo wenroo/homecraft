@@ -22,6 +22,7 @@ export const scenes = [
   },
   {
     id: 'documents',
+    documentView: true,
     room: '全屋',
     title: '施工资料',
     description: '统筹清单、施工交底和现场图纸',
@@ -77,6 +78,14 @@ export const scenes = [
     title: '淋浴区',
     description: 'D 墙 800 mm · 600 × 1200 mm 墙砖竖铺',
     load: () => withTileSamples(() => import('./shower/index.js')),
+  },
+  {
+    id: 'shower-layout',
+    room: '西侧卫生间',
+    title: '花洒墙定位立面',
+    documentView: true,
+    description: '正对 D 墙 · 毛坯水口实测与贴砖后留白对照',
+    load: () => import('./shower/field-layout-page.js'),
   },
   {
     id: 'tiles',

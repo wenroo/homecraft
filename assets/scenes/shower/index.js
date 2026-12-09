@@ -21,6 +21,11 @@ export function mount({ viewport, panel, viewButtons }) {
     viewButtons.append(button);
     return button;
   });
+  const elevation = document.createElement('a');
+  elevation.className = 'button download-link';
+  elevation.href = '#shower-layout';
+  elevation.textContent = '现场定位图';
+  viewButtons.append(elevation);
 
   const viewer = createViewer(viewport, {
     orthographic: true,

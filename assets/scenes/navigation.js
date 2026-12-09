@@ -27,7 +27,7 @@ export const navigation = region('全屋', [
     scene('cabinets', '次卧书桌', 'cabinet-secondary'), scene('air-conditioning', '次卧挂机', 'ac-secondary'),
   ]),
   region('西侧卫生间', [
-    scene('bathroom'), scene('shower'), scene('tiles'), scene('hidden-door'),
+    scene('bathroom'), scene('shower'), scene('shower-layout'), scene('tiles'), scene('hidden-door'),
   ]),
   region('南阳台', [
     scene('balcony', '客厅阳台圆角门洞'),
